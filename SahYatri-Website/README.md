@@ -1,42 +1,71 @@
-# Real-Time Bus Occupancy Dashboard
+# SahYatri Website Dashboard (Next.js)
 
-A real-time web dashboard that displays real time bus occupancy data recieved from Bus installed on, and render new occupancy data  with delay of less than a second
+Real-time dashboard for monitoring bus occupancy, occupancy trends, and bus-level analytics.
 
 ## Features
 
-- 🔄 Real-time data updates every 10 seconds
-- 📊 Overview of all bus occupancies
-- 📈 Detailed historical view for each bus
-- 🎨 Responsive design with Tailwind CSS
-- 🚀 Built with Next.js 15 App Router
+- Live data refresh every 10 seconds
+- Bus list view with occupancy status
+- Filter by occupancy level (low/medium/high)
+- Per-bus detail page with chart and analytics
+- Dark mode toggle
+- Responsive UI with modern card-based layout
 
-## Prerequisites
+## Tech Stack
 
-- Node.js 18.17 or later
-- npm (comes with Node.js)
+- Next.js 15 (App Router)
+- React 19
+- Tailwind CSS
+- Framer Motion
+- Chart.js + react-chartjs-2
+
+## Routes
+
+- `/` → Landing page
+- `/bus` → All buses overview
+- `/bus/[camera_id]` → Detailed analytics for one bus
+
+## API Source
+
+The app fetches occupancy records from:
+
+- `process.env.NEXT_PUBLIC_BUS_API_URL` (if set)
+- fallback: `https://bus-api-ihcu.onrender.com/api/occupancy`
+
+Create `.env.local` to override:
+
+```env
+NEXT_PUBLIC_BUS_API_URL=http://localhost:3000/api/occupancy
+```
+
+## Setup
+
+```bash
+npm install
+npm run dev
+```
+
+Open: http://localhost:3000
+
+## Build
+
+```bash
+npm run build
+npm start
+```
 
 ## Project Structure
 
+```text
+src/app/
+├── page.js
+├── bus/
+│   ├── page.js
+│   └── [camera_id]/
+│       └── page.js
+└── components/
+	├── BusCard.js
+	├── DarkModeToggle.js
+	├── OccupancyChart.js
+	└── StatsCard.js
 ```
-bus-dashboard/
-├── src/
-│   └── app/
-│       ├── page.js              # Main dashboard
-│       └── bus/
-│           └── [camera_id]/
-│               └── page.js      # Bus details page
-├── .env.local                   # Environment variables
-└── package.json
-```
-
-## API Endpoints
-
-The dashboard uses the following API endpoints:
-
-- `GET /api/occupancy` - Get all occupancy records
-- `GET /api/occupancy/:camera_id` - Get records for a specific camera
-
-
-## License
-
-MIT

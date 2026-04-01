@@ -1,67 +1,94 @@
-# Occupancy API
+# SahYatri Bus API
 
-A Node.js + Express server with PostgreSQL integration for tracking occupancy data.
+Node.js + Express + PostgreSQL service for storing and serving bus occupancy records.
+
+## What this service does
+
+- Receives occupancy updates from AI detection pipeline
+- Stores records in PostgreSQL
+- Serves latest records for dashboard and mobile app
+- Provides summary statistics
+
+## Tech Stack
+
+- Node.js
+- Express
+- PostgreSQL (`pg`)
+- CORS + dotenv
 
 ## Setup
 
-1. Install dependencies:
+### 1) Install dependencies
 ```bash
 npm install
 ```
 
-2. Create a `.env` file with your database connection string:
-```
-DATABASE_URL=postgresql://username:password@your-project-db.neon.tech/dbname?sslmode=require
+### 2) Create environment file
+Create `.env` in this folder:
+```env
+DATABASE_URL=postgresql://username:password@host:5432/dbname?sslmode=require
 ```
 
-## Running the Server
+### 3) Create database table
+Run this SQL once:
+```sql
+CREATE TABLE IF NOT EXISTS occupancy (
+  id SERIAL PRIMARY KEY,
+  camera_id TEXT NOT NULL,
+  occupancy INTEGER NOT NULL,
+  capacity INTEGER NOT NULL,
+  timestamp TIMESTAMPTZ DEFAULT NOW()
+);
+```
 
-Development mode:
+## Run
+
+Development:
 ```bash
 npm run dev
 ```
 
-Production mode:
+Production:
 ```bash
 npm start
 ```
 
-The server will run on port 3000.
+Default port: **3000**
 
 ## API Endpoints
 
-- `GET /` - Health check endpoint
-- `POST /api/occupancy` - Create new occupancy record
-- `GET /api/occupancy` - Get latest 50 records
-- `GET /api/occupancy/:camera_id` - Get latest 50 records for specific camera
-- `GET /api/occupancy/summary` - Get occupancy summary
-- `DELETE /api/admin/occupancy/:id` - Delete a record by ID
+- `GET /` → Health check
+- `POST /api/occupancy` → Insert occupancy record
+- `GET /api/occupancy` → Latest 50 records across all cameras
+- `GET /api/occupancy/:camera_id` → Latest 50 records for one camera
+- `GET /api/occupancy/summary` → Summary metrics
+- `DELETE /api/admin/occupancy/:id` → Delete record by ID
 
-## Example Requests
+## Request/Response Examples
 
-### Create Occupancy Record
-```bash
-curl -X POST http://localhost:3000/api/occupancy \
-  -H "Content-Type: application/json" \
-  -d '{"camera_id": "cam_01", "occupancy": 18, "capacity": 40}'
+### POST `/api/occupancy`
+```json
+{
+  "camera_id": "bus-1",
+  "occupancy": 23,
+  "capacity": 40
+}
 ```
 
-### Get Latest Records
-```bash
-curl http://localhost:3000/api/occupancy
-```
+Validation rule:
+- `occupancy` must be less than or equal to `capacity`
 
-### Get Camera-specific Records
-```bash
-curl http://localhost:3000/api/occupancy/cam_01
-```
+### GET `/api/occupancy/summary`
+Returns:
+- `total_records`
+- `avg_occupancy`
+- `latest_timestamp`
+- `unique_cameras`
 
-### Get Summary
-```bash
-curl http://localhost:3000/api/occupancy/summary
-```
+## Notes
 
-### Delete Record
-```bash
-curl -X DELETE http://localhost:3000/api/admin/occupancy/1
-``` 
+- SSL is enabled in DB connection config.
+- API is consumed by:
+  - `SahYatri-Website`
+  - `SahYatri-MobileApp`
+  - `SahYatri-DetectionAI`

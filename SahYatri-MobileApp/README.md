@@ -1,53 +1,74 @@
-# 🚍 SahYatri - Live Bus Occupancy App
+# SahYatri Mobile App (Flutter)
 
-SahYatri is a Flutter-based Android application that displays **real-time bus occupancy data** using a clean, user-friendly interface. It fetches data from an API and presents it with useful features like color-coded occupancy bars, dark/light theme toggle, refresh control, and animated list expansion.
+Commuter-facing mobile app for viewing live bus occupancy from the SahYatri pipeline.
 
----
+## Features
 
-## 🌟 Features
+- Live occupancy feed from Bus API
+- Auto-refresh every 5 seconds
+- Pull-to-refresh support
+- Light/Dark theme toggle
+- Occupancy progress indicator per bus card
+- Formatted last-updated timestamps
+- Show more / show less list behavior
 
-- 📊 **Live Occupancy Data**: Displays live data for each bus, including total capacity and current occupancy.
-- 🎨 **Dark/Light Mode**: Toggle between light and dark themes for a better viewing experience.
-- 📶 **Offline Handling** *(optional)*: Displays fallback data if the app goes offline.
-- 🔁 **Pull to Refresh**: Swipe down to fetch the latest bus occupancy data.
-- 📈 **Animated Show More / Show Less**: Smoothly expand or collapse older bus entries.
-- 🧠 **Intelligent UI**:
-  - Occupancy bar changes color (green/red) based on fullness.
-  - Only the latest entry is shown by default for live buses (e.g., Bus-1).
-  - Static demo entries are always visible.
-
----
-
-## 📱 Screenshots
-
-<p align="center">
-  <img src="demo/screenshot1.jpeg" width="250" />
-  <img src="demo/screenshot2.jpeg" width="250" />
-  <img src="demo/screenshot3.jpeg" width="250" />
-</p>
-
----
-
-## 🛠️ Tech Stack
+## Tech Stack
 
 - Flutter (Dart)
-- REST API (JSON)
-- Material Design
-- `intl` package for date formatting
+- HTTP API integration (`http`)
+- Date formatting (`intl`)
+- Shared preferences (`shared_preferences`)
 
----
+## Screenshots
 
-## 🚀 Getting Started
+<p align="center">
+  <img src="demo/screenshot1.jpeg" width="250" alt="App screenshot 1" />
+  <img src="demo/screenshot2.jpeg" width="250" alt="App screenshot 2" />
+  <img src="demo/screenshot3.jpeg" width="250" alt="App screenshot 3" />
+</p>
 
-### 🔧 Prerequisites
+## Prerequisites
 
-- [Flutter SDK](https://flutter.dev/docs/get-started/install)
-- Android Studio or VS Code (with Flutter/Dart plugins)
-- An emulator or Android device
+- Flutter SDK (3.x)
+- Android Studio or VS Code with Flutter extension
+- Emulator or Android device
 
-### 🔄 Installation Steps
+## Setup
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/yourusername/sahyatri-live-bus-occupancy.git
-   cd sahyatri-live-bus-occupancy
+```bash
+flutter pub get
+flutter run
+```
+
+## API Configuration
+
+Current API endpoint is defined in `lib/services/api_service.dart`:
+
+```dart
+static const String apiUrl = "https://bus-api-ihcu.onrender.com/api/occupancy";
+```
+
+If you are running backend locally, replace it with:
+
+```dart
+static const String apiUrl = "http://<your-local-ip>:3000/api/occupancy";
+```
+
+## Folder Structure
+
+```text
+lib/
+├── main.dart
+├── models/
+│   └── bus_occupancy.dart
+├── screens/
+│   └── occupancy_screen.dart
+├── services/
+│   └── api_service.dart
+└── widgets/
+    └── occupancy_card.dart
+```
+
+## Role in SahYatri System
+
+This app is the passenger-facing surface for quick occupancy awareness before boarding.

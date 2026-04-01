@@ -1,84 +1,85 @@
-# YOLO Occupancy Detection API
+# SahYatri Detection AI Service
 
-A FastAPI-based service that uses YOLOv5x to detect and count people in images, with occupancy data forwarding to remote APIs.
+FastAPI service that runs YOLO-based person detection on bus images and publishes occupancy data.
 
-## Features
+## What this service does
 
-- People detection using YOLOv5x
-- Real-time occupancy counting
-- Automatic data forwarding to bus API
-- Warning system for overcapacity
-- CORS support
-- Health check endpoint
-- Image size validation
+- Accepts a bus camera image
+- Detects and counts people
+- Returns occupancy response
+- Forwards occupancy payload to Bus API
+- Sends warning payload if occupancy exceeds configured capacity
 
-## Setup
+## Tech Stack
 
-### Option 1: Local Setup
-1. Install dependencies:
-bash
-pip install -r requirements.txt
-
-
-2. Run the API:
-bash
-python main.py
-
-
-### Option 2: Docker Setup
-1. Build the Docker image:
-bash
-docker build -t yolo-occupancy-api .
-
-
-2. Run the container:
-bash
-docker run -p 8000:8000 yolo-occupancy-api
-
-
-The API will start on http://localhost:8000
+- Python
+- FastAPI + Uvicorn
+- Ultralytics YOLO
+- Pillow
+- Requests
 
 ## API Endpoints
 
-### POST /detect
-Detect and count people in an image.
+### `GET /health`
+Health check endpoint.
 
-*Request:*
-- Method: POST
-- Content-Type: multipart/form-data
-- Parameters:
-  - image: Image file
-  - camera_id: Camera identifier (query parameter)
+### `POST /detect`
+Detects people from an uploaded image.
 
-*Response:*
-json
+**Request**
+- Content type: `multipart/form-data`
+- Form file: `image`
+- Query param: `camera_id`
+
+**Response (example)**
+```json
 {
-    "camera_id": "bus-1",
-    "occupancy": 28,
-    "capacity": 40,
-    "status": "success"
+  "camera_id": "bus-1",
+  "occupancy": 28,
+  "capacity": 40,
+  "status": "success"
 }
+```
 
+## Limits and Rules
 
-### GET /health
-Check if the service is running.
+- Max image size: **5 MB**
+- Capacity constant: **40**
+- Warning call is triggered when `occupancy > capacity`
 
-*Response:*
-json
-{
-    "status": "healthy"
-}
+## Local Setup
 
+### 1) Install dependencies
+> This repository currently uses `requirement.txt`.
 
-## Environment Variables
+```bash
+pip install -r requirement.txt
+```
 
-No environment variables are required for basic operation.
+### 2) Run the API
+```bash
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+```
 
-## Notes
+Service URL: http://localhost:8000
 
-- Maximum image size: 5MB
-- Maximum capacity: 40 people
-- Warning is sent when occupancy exceeds capacity
-- Data is automatically forwarded to:
-  - Bus API: https://bus-api-ihcu.onrender.com/api/occupancy
-  - Warning API: https://warning-api.onrender.com/api/alert
+## Docker Setup
+
+```bash
+docker build -t sahyatri-detection-ai .
+docker run -p 8000:8000 sahyatri-detection-ai
+```
+
+## Outbound Integrations
+
+The service currently forwards detection payloads to:
+
+- Bus API: `https://bus-api-ihcu.onrender.com/api/occupancy`
+- Warning API: `https://warning-api.onrender.com/api/alert`
+
+## Example cURL
+
+```bash
+curl -X POST "http://localhost:8000/detect?camera_id=bus-1" \
+  -F "image=@sample.jpg"
+```
