@@ -1,112 +1,123 @@
-# SahYatri: Real-Time Smart Bus Occupancy & Passenger Awareness System
+# SahYatri
 
-SahYatri is an end-to-end hardware + AI + software platform that measures live bus occupancy and GPS location, making buses visible to commuters and operators in real time.
-It combines on-bus edge capture, person detection, live location tracking, cloud APIs, and web/mobile dashboards to reduce uncertainty, crowding, and waiting time.
+Live bus occupancy for commuters and operators. A Raspberry Pi on the bus takes a photo every 5 seconds, a YOLO model counts the people in it, and the count shows up on a web dashboard and a mobile app.
 
-## 🏆 Achievement
+Winner, 1st prize at BITBOX 5.0 by GDG-JIIT-128.
 
-**1st Prize Winner – BITBOX 5.0** (organized by **GDG-JIIT-128**)  
-**Prize Money:** ₹20,000
+[Demo video](https://youtu.be/_tRNgMNWBdI)
 
-## 🚀 Why this project matters
+## Why
 
-Public transport users often do not know whether an incoming bus is empty, crowded, or full, or where exactly it is on route. This causes inefficient travel choices, uncomfortable rides, and uneven passenger distribution.
+You usually can't tell if the next bus is empty or packed until it pulls up. SahYatri shows the crowd level before you board.
 
-SahYatri solves this by giving live occupancy visibility and GPS-based bus tracking before boarding, similar to modern private bus apps.
+## How it works
 
-## 🧠 Challenge Fit (EW Project Challenge 2026)
+```mermaid
+flowchart LR
+    cam[Pi camera] --> pi[Raspberry Pi 4<br>capture.py]
+    pi -- JPEG --> ai[Detection service<br>FastAPI + YOLOv5xu]
+    ai -- count --> pi
+    pi --> lcd[16x2 LCD]
+    ai -- count only --> api[Bus API<br>Express]
+    api --> db[(PostgreSQL)]
+    api --> web[Web dashboard<br>Next.js]
+    api --> app[Mobile app<br>Flutter]
+```
 
-This project aligns directly with:
+1. The Pi captures a frame and sends it to the detection service.
+2. The service counts the people and returns the number to the Pi, which shows it on the LCD.
+3. The service also posts the camera ID, count and capacity to the Bus API. Images are not sent to the Bus API.
+4. The web dashboard and mobile app poll the Bus API for the latest records.
 
-- **IoT & Edge AI**
-- **Smart Mobility / Open Innovation**
-- **Robotics & Automation** (automated sensing + reporting pipeline)
+## Repository layout
 
-It is a hardware-focused solution with embedded systems, image processing, and full-stack interfaces.
-
-## 🏗️ Complete Repository Structure
-
-| Module | Purpose |
+| Folder | What's in it |
 |---|---|
-| `SahYatri-Hardware/` | Raspberry Pi capture system, local LCD status, and on-device monitoring |
-| `SahYatri-DetectionAI/` | FastAPI + YOLO-based people detection service |
-| `SahYatri-BusApi/` | Node.js + Express + PostgreSQL data ingestion and retrieval API |
-| `SahYatri-Website/` | Next.js dashboard for operators and analytics view |
-| `SahYatri-MobileApp/` | Flutter app for commuter-facing occupancy view |
-| `SahYatri-3DModel/` | 3D printable enclosure (`SahYatri-3DPrint.stl`) |
+| [`SahYatri-Hardware/`](SahYatri-Hardware/) | Capture script for the Pi: camera, LCD, local status page with video feed |
+| [`SahYatri-DetectionAI/`](SahYatri-DetectionAI/) | People counting service |
+| [`SahYatri-BusApi/`](SahYatri-BusApi/) | REST API and database layer |
+| [`SahYatri-Website/`](SahYatri-Website/) | Web dashboard |
+| [`SahYatri-MobileApp/`](SahYatri-MobileApp/) | Mobile app |
+| [`SahYatri-3DModel/`](SahYatri-3DModel/) | 3D printable enclosure |
 
-## 🔄 How the system works (Step-by-step)
-
-1. Camera captures a frame on the bus at fixed intervals.
-2. The frame is sent to the detection API.
-3. YOLO model detects people and computes occupancy count.
-4. GPS/location information is captured from the onboard device.
-5. Count data (`camera_id`, `occupancy`, `capacity`) is posted to Bus API.
-6. Bus API stores records in PostgreSQL.
-7. Web and mobile clients fetch latest records and show live occupancy + trackable bus presence.
-8. Local LCD/web status on device displays occupancy, location, and system health.
-
-## 🧰 Hardware & Components Used
+## Hardware
 
 - Raspberry Pi 4
-- Camera module (Pi camera)
-- 16x2 I2C LCD
-- GPS/IP-based location support
-- Power setup + cooling + 3D-printed enclosure
+- Pi Camera module
+- 16x2 I2C LCD (PCF8574, address `0x27`)
+- Power supply, cooling and the 3D printed enclosure
 
-## 💻 Software Stack
+![Prototype wiring](circuit.jpg)
 
-- **Edge Device:** Python, Flask, OpenCV, Picamera2
-- **AI Service:** FastAPI, Ultralytics YOLO, Pillow, Torch
-- **Backend API:** Node.js, Express, PostgreSQL
-- **Web App:** Next.js, React, Tailwind CSS, Chart.js
-- **Mobile App:** Flutter (Dart)
+## Running it
 
-## 📷 Project Assets
+Start the services in this order. Each folder has its own README with more detail.
 
-### System Flow
-![System Design Flowchart](flowchart.jpeg)
+### 1. Bus API
 
-### Hardware Circuit / Setup
-![Circuit Image](circuit.jpg)
+Needs Node.js and a PostgreSQL database. Create the table and a `.env` file as described in [its README](SahYatri-BusApi/README.md).
 
-### Demo Video
-- Local demo file: `video.mp4`
+```bash
+cd SahYatri-BusApi
+npm install
+npm start          # port 3000
+```
 
-> For competition submission, upload this demo to YouTube/Vimeo and add that public link here.
+### 2. Detection service
 
-## 🛠️ Quick Start
+```bash
+cd SahYatri-DetectionAI
+pip install -r requirement.txt
+uvicorn main:app --host 0.0.0.0 --port 8000
+```
 
-Each module has its own setup guide:
+It posts to a hosted Bus API by default. To use your local one, change `BUS_API_URL` in `main.py`.
 
-- `SahYatri-Hardware/` (hardware capture service)
-- `SahYatri-DetectionAI/README.md`
-- `SahYatri-BusApi/README.md`
-- `SahYatri-Website/README.md`
-- `SahYatri-MobileApp/README.md`
+### 3. Web dashboard
 
-Recommended run order:
-1. Start `SahYatri-BusApi`
-2. Start `SahYatri-DetectionAI`
-3. Start `SahYatri-Website`
-4. Start `SahYatri-MobileApp`
-5. Run `SahYatri-Hardware/capture.py` on Raspberry Pi
+```bash
+cd SahYatri-Website
+npm install
+echo "NEXT_PUBLIC_BUS_API_URL=http://localhost:3000/api/occupancy" > .env.local
+npm run dev -- -p 3001
+```
 
-## 🏷️ Suggested Competition Keywords
+Open http://localhost:3001/bus.
 
-`Public Transport` · `Crowd Monitoring` · `Passenger Safety` · `Real-Time Analytics` · `Edge AI` · `Smart City` · `IoT Monitoring`
+### 4. Mobile app
 
-## 🛰️ Real-World Use Case
+The platform folders are not checked in, so generate them once.
 
-SahYatri can make government buses digitally trackable (like redBus-style visibility) while also showing real-time crowd levels, helping citizens plan smarter and safer travel.
+```bash
+cd SahYatri-MobileApp
+flutter create .
+flutter pub get
+flutter run
+```
 
-## 👥 Team
+The API URL is set in `lib/services/api_service.dart`.
 
-- **Yasharth Singh** – [GitHub](https://github.com/yasharth-0910) · [LinkedIn](https://www.linkedin.com/in/yasharth-singh-b2493b284/)
-- **Rakshit Suneja** – [GitHub](https://github.com/rakshit-21) · [LinkedIn](https://www.linkedin.com/in/rakshit-suneja-03894b329)
-- **Shivam Kashyap** – [GitHub](https://github.com/Atom0204) · [LinkedIn](http://linkedin.com/in/shivam-kashyap-1899222b9)
-- **Aman Verma** – [GitHub](https://github.com/AmanVerma1067) · [LinkedIn](https://in.linkedin.com/in/amanverma1067)
+### 5. Raspberry Pi
 
-## 📄 License
+```bash
+sudo apt install python3-picamera2
+pip install flask requests opencv-python numpy geocoder RPLCD smbus2
+python3 SahYatri-Hardware/capture.py
+```
 
-Open-source project for educational and social impact use.
+Set `API_URL` in `capture.py` to the address of the machine running the detection service. The local status page is on port 8001.
+
+## Current limitations
+
+- Location is city level, estimated from the Pi's IP address. It is shown on the Pi and is not yet sent to the server, so the web and mobile apps don't track bus position.
+- Capacity is fixed at 40. The Bus API rejects counts above capacity, so over capacity readings are not stored.
+- The APIs have no authentication, including the delete endpoint. Don't expose them publicly as they are.
+
+## Team
+
+| Name | Links |
+|---|---|
+| Yasharth Singh | [GitHub](https://github.com/yasharth-0910), [LinkedIn](https://www.linkedin.com/in/yasharth-singh-b2493b284/) |
+| Rakshit Suneja | [GitHub](https://github.com/rakshit-21), [LinkedIn](https://www.linkedin.com/in/rakshit-suneja-03894b329) |
+| Shivam Kashyap | [GitHub](https://github.com/Atom0204), [LinkedIn](https://linkedin.com/in/shivam-kashyap-1899222b9) |
+| Aman Verma | [GitHub](https://github.com/AmanVerma1067), [LinkedIn](https://in.linkedin.com/in/amanverma1067) |
