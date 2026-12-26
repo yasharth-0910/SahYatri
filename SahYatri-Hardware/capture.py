@@ -26,7 +26,7 @@ os.makedirs(IMAGE_DIR, exist_ok=True)
 # ========================
 # System State
 # ========================
-app = Flask(_name_)
+app = Flask(__name__)
 picam2 = None
 current_occupancy = 0
 current_capacity = 40
@@ -507,5 +507,5 @@ def main():
             lcd.close()
         print("[+] System shutdown complete")
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     main()
