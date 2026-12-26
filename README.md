@@ -56,30 +56,18 @@ You usually can't tell if the next bus is empty or packed until it pulls up. Tha
 ## How it works
 
 ```mermaid
-flowchart TB
-    subgraph bus [On the bus]
-        cam[Pi camera] --> pi[Raspberry Pi 4]
-        pi --> lcd[16x2 LCD]
-    end
+flowchart LR
+    pi(Pi 4 and camera<br>on the bus):::bus <-- photo / count --> ai(YOLOv5xu<br>local network):::ai
+    pi --> lcd(16x2 LCD):::bus
+    ai -- count only --> api(Bus API<br>cloud):::cloud
+    api --> db[(PostgreSQL)]:::cloud
+    api --> web(Web dashboard):::user
+    api --> app(Mobile app):::user
 
-    subgraph local [Local network]
-        ai[Detection service<br>FastAPI and YOLOv5xu]
-    end
-
-    subgraph cloud [Cloud]
-        api[Bus API<br>Express] --> db[(PostgreSQL)]
-    end
-
-    subgraph users [Riders and operators]
-        web[Web dashboard]
-        app[Mobile app]
-    end
-
-    pi -- photo --> ai
-    ai -- count --> pi
-    ai -- count only --> api
-    api --> web
-    api --> app
+    classDef bus fill:#d97706,stroke:#fbbf24,color:#fff
+    classDef ai fill:#7c3aed,stroke:#a78bfa,color:#fff
+    classDef cloud fill:#0e7490,stroke:#22d3ee,color:#fff
+    classDef user fill:#15803d,stroke:#4ade80,color:#fff
 ```
 
 1. The Pi takes a photo and sends it to the detection service.
