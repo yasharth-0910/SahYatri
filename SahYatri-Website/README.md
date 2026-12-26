@@ -7,16 +7,16 @@ Real-time dashboard for monitoring bus occupancy, occupancy trends, and bus-leve
 - Live data refresh every 10 seconds
 - Bus list view with occupancy status
 - Filter by occupancy level (low/medium/high)
-- Per-bus detail page with chart and analytics
+- Per-bus detail page with a seat map, chart and history
 - Dark mode toggle
-- Responsive UI with modern card-based layout
+- Works on phones and desktops
 
 ## Tech Stack
 
 - Next.js 15 (App Router)
 - React 19
 - Tailwind CSS
-- Framer Motion
+- Barlow via next/font
 - Chart.js + react-chartjs-2
 
 ## Routes
@@ -58,14 +58,16 @@ npm start
 
 ```text
 src/app/
+├── layout.tsx
 ├── page.js
+├── globals.css
+├── lib/
+│   └── bus.js
 ├── bus/
 │   ├── page.js
 │   └── [camera_id]/
 │       └── page.js
 └── components/
-	├── BusCard.js
-	├── DarkModeToggle.js
-	├── OccupancyChart.js
-	└── StatsCard.js
+    ├── SeatMap.js
+    └── ThemeToggle.js
 ```
