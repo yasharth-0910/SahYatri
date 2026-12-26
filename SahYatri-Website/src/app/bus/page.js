@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import Sparkline from '../components/Sparkline';
 import { ago, isLive, latestPerBus, level, useRecords } from '../lib/bus';
 
 const FILTERS = [['all', 'All'], ['low', 'Seats free'], ['medium', 'Filling up'], ['high', 'Crowded']];
@@ -9,51 +10,68 @@ const FILTERS = [['all', 'All'], ['low', 'Seats free'], ['medium', 'Filling up']
 export default function BusListing() {
   const { records, failed, now } = useRecords();
   const [filter, setFilter] = useState('all');
+  const [query, setQuery] = useState('');
 
   const buses = latestPerBus(records ?? []);
-  const shown = buses.filter((b) => filter === 'all' || level(b).key === filter);
   const live = buses.filter((b) => isLive(b, now));
-  const riders = live.reduce((sum, b) => sum + b.occupancy, 0);
+  const shown = buses.filter(
+    (b) => (filter === 'all' || level(b).key === filter) && b.camera_id.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const stats = [
+    ['Buses online', live.length],
+    ['Passengers on board', live.reduce((sum, b) => sum + b.occupancy, 0)],
+    ['Crowded now', live.filter((b) => level(b).key === 'high').length],
+  ];
 
   return (
     <main className="page">
       <h1>Live buses</h1>
-      <p className="lede" aria-live="polite">
+      <p className="muted" aria-live="polite">
         {records === null
-          ? failed ? 'Could not reach the bus server. Trying again every 10 seconds.' : 'Contacting the bus server. This can take a minute if it has been asleep.'
-          : `${live.length} of ${buses.length} ${buses.length === 1 ? 'bus' : 'buses'} reporting, ${riders} passengers on board.${failed ? ' Connection lost, showing the last reading.' : ''}`}
+          ? failed ? 'Could not reach the server. Trying again every 10 seconds.' : 'Connecting. The server can take a minute to wake up.'
+          : failed ? 'Connection lost. Showing the last readings.' : 'Updates every 10 seconds.'}
       </p>
 
-      {buses.length > 0 && (
-        <div className="filters" role="group" aria-label="Filter by crowding">
+      <dl className="stats">
+        {stats.map(([name, value]) => (
+          <div key={name} className="panel"><dt>{name}</dt><dd>{records ? value : '-'}</dd></div>
+        ))}
+      </dl>
+
+      <div className="toolbar">
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search bus number" aria-label="Search bus number" />
+        <div className="segmented" role="group" aria-label="Filter by crowding">
           {FILTERS.map(([key, label]) => (
             <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>
           ))}
         </div>
-      )}
+      </div>
 
       {shown.length > 0 ? (
-        <ul className="board">
+        <ul className="grid-cards">
           {shown.map((b) => {
             const l = level(b);
+            const online = isLive(b, now);
+            const percent = Math.round((b.occupancy / b.capacity) * 100);
             return (
               <li key={b.camera_id}>
-                <Link href={`/bus/${encodeURIComponent(b.camera_id)}`} className={isLive(b, now) ? '' : 'offline'}>
-                  <span className="id">{b.camera_id}</span>
-                  <span className="meter"><span className={l.key} style={{ width: `${Math.min(100, (b.occupancy / b.capacity) * 100)}%` }} /></span>
-                  <span className="count">{b.occupancy}<small>/{b.capacity}</small></span>
-                  <span className="state">
-                    <b>{l.label}</b>
-                    {isLive(b, now) ? `Updated ${ago(b.timestamp, now)}` : `Offline, last seen ${ago(b.timestamp, now)}`}
-                  </span>
+                <Link href={`/bus/${encodeURIComponent(b.camera_id)}`} className={`panel card ${l.key}`}>
+                  <div className="row">
+                    <h2>{b.camera_id}</h2>
+                    <span className={online ? 'pill' : 'pill off'}>{online ? l.label : 'Offline'}</span>
+                  </div>
+                  <p className="big">{b.occupancy}<small> / {b.capacity} seats</small></p>
+                  <div className="meter"><span style={{ width: `${Math.min(100, percent)}%` }} /></div>
+                  <Sparkline records={records.filter((r) => r.camera_id === b.camera_id)} />
+                  <p className="muted">{online ? `Updated ${ago(b.timestamp, now)}` : `Last seen ${ago(b.timestamp, now)}`}</p>
                 </Link>
               </li>
             );
           })}
         </ul>
       ) : records !== null && (
-        <p className="empty">
-          {buses.length ? 'No bus matches this filter.' : 'No bus has sent a reading yet. Start capture.py on a bus and it will appear here.'}
+        <p className="panel muted">
+          {buses.length ? 'No bus matches your search or filter.' : 'No bus has sent a reading yet.'}
         </p>
       )}
     </main>

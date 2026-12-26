@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Barlow, Barlow_Condensed } from "next/font/google";
+import { Manrope } from "next/font/google";
 import Link from "next/link";
 import ThemeToggle from "./components/ThemeToggle";
 import "./globals.css";
 
-const body = Barlow({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600"] });
-const display = Barlow_Condensed({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700"] });
+const font = Manrope({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "SahYatri: live bus occupancy",
@@ -17,13 +16,12 @@ const theme = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&match
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
+    <html lang="en" className={font.variable} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: theme }} />
         <header className="top">
-          <Link href="/" className="brand">SahYatri</Link>
+          <Link href="/bus" className="brand">SahYatri</Link>
           <nav>
-            <Link href="/bus">Live buses</Link>
             <a href="https://github.com/yasharth-0910/SahYatri">GitHub</a>
             <ThemeToggle />
           </nav>
